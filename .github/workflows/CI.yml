@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Needed to publish the APKs as a GitHub Release (see the last step)
+    permissions:
+      contents: write
     env:
       HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEY != '' }}
       HAS_VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY != '' }}
@@ -116,3 +119,26 @@ jobs:
           name: SmartTube_${{ steps.get_version.outputs.VERSION_NAME }}_x86
           path: ./smarttubetv/build/outputs/apk/stbeta/release/*_x86.apk
           if-no-files-found: error
+
+      # Publish the APKs with fixed names to the "latest" release so the
+      # download links in the README always point to the newest build.
+      - name: Publish APKs to the latest release
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          OUT=./smarttubetv/build/outputs/apk/stbeta/release
+          mkdir -p release_apks
+          cp $OUT/*_arm64-v8a.apk   release_apks/smarttube_keyword_arm64-v8a.apk
+          cp $OUT/*_armeabi-v7a.apk release_apks/smarttube_keyword_armeabi-v7a.apk
+          cp $OUT/*_universal.apk   release_apks/smarttube_keyword_universal.apk
+          cp $OUT/*_x86.apk         release_apks/smarttube_keyword_x86.apk
+
+          # Replace the previous "latest" release with this build
+          gh release delete latest --cleanup-tag --yes --repo "$GITHUB_REPOSITORY" || true
+          gh release create latest release_apks/*.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Latest build (${{ steps.get_version.outputs.VERSION_NAME }})" \
+            --notes "Built automatically from commit $GITHUB_SHA. Download the arm64 APK for most TVs, or universal if unsure."
