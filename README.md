@@ -6,6 +6,17 @@ This is a personal fork of SmartTube, a free and open-source media client for An
 
 Apart from the changes listed below, the app works the same as the original.
 
+## Download
+
+Latest build:
+
+- [**Download for most TVs (arm64)**](https://github.com/szalkaisa/SmartTubeKeyword/releases/download/latest/smarttube_keyword_arm64-v8a.apk)
+- [Download universal APK (works on all devices, larger)](https://github.com/szalkaisa/SmartTubeKeyword/releases/download/latest/smarttube_keyword_universal.apk)
+- [Older 32-bit devices (armeabi-v7a)](https://github.com/szalkaisa/SmartTubeKeyword/releases/download/latest/smarttube_keyword_armeabi-v7a.apk)
+- [x86 devices](https://github.com/szalkaisa/SmartTubeKeyword/releases/download/latest/smarttube_keyword_x86.apk)
+
+If unsure, take the universal one. All builds: [Releases](https://github.com/szalkaisa/SmartTubeKeyword/releases).
+
 ## What's changed in this fork
 
 ### Blocked keywords (parental filter)
@@ -49,12 +60,12 @@ Release builds are signed with the standard debug key when no release signing ke
 | `common/.../app/presenters/settings/SearchSettingsPresenter.java` | Adds the settings option |
 | `common/src/main/res/values/strings.xml` | New English texts |
 | `smarttubetv/build.gradle` | Debug-key signing fallback |
+| `.github/workflows/CI.yml` | Publishes the APKs to the "latest" release for the download links |
 
 ## Building and installing
 
-1. Open the **Actions** tab of this repository and run **Build Debug APK** (it also runs automatically after each commit to `master`).
-2. When the build finishes, download the **arm64** APK (or **universal** if unsure). Don't download the lint report; that's not the app.
-3. Copy the APK to a USB stick, open it on the TV with a file manager app and allow installing from that app when asked.
+1. Every commit to `master` builds the app automatically (or run **Build Debug APK** manually from the **Actions** tab). When the build finishes, the [download links](#download) above point to the new version.
+2. Download the APK, copy it to a USB stick, open it on the TV with a file manager app and allow installing from that app when asked.
 
 The app installs as **SmartTube Beta** next to any official SmartTube install. Uninstall the official one if the filter should be the only option.
 
