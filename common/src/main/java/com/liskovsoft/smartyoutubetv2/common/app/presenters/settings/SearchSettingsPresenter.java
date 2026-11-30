@@ -1,14 +1,17 @@
 package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 
 import android.content.Context;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedKeywordData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +33,7 @@ public class SearchSettingsPresenter extends BasePresenter<Void> {
     public void show() {
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
+        appendBlockedKeywordsButton(settingsPresenter);
         appendSpeechRecognizerCategory(settingsPresenter);
         appendMiscCategory(settingsPresenter);
 
@@ -38,6 +42,29 @@ public class SearchSettingsPresenter extends BasePresenter<Void> {
                 MediaServiceManager.instance().clearSearchHistory();
             }
         });
+    }
+
+    /**
+     * Parental keyword filter. Protected by the existing "Protect settings with password" option.
+     */
+    private void appendBlockedKeywordsButton(AppDialogPresenter settingsPresenter) {
+        BlockedKeywordData blockedKeywordData = BlockedKeywordData.instance(getContext());
+        int count = blockedKeywordData.getKeywords().size();
+        String title = getContext().getString(R.string.blocked_keywords) + " (" + count + ")";
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(title, optionItem -> {
+            settingsPresenter.closeDialog();
+            SimpleEditDialog.show(
+                    getContext(),
+                    getContext().getString(R.string.blocked_keywords),
+                    getContext().getString(R.string.blocked_keywords_hint),
+                    blockedKeywordData.getKeywordsAsString(),
+                    newValue -> {
+                        blockedKeywordData.setKeywords(newValue);
+                        MessageHelpers.showMessage(getContext(), R.string.blocked_keywords_saved);
+                        return true;
+                    });
+        }));
     }
 
     private void appendSpeechRecognizerCategory(AppDialogPresenter settingsPresenter) {

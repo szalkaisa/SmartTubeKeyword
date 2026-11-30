@@ -5,6 +5,7 @@ import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.SearchOptions;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -22,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SearchView;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedKeywordData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import io.reactivex.disposables.Disposable;
 
@@ -172,6 +174,15 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
         Log.d(TAG, "Start search for '%s'", searchText);
 
         disposeActions();
+
+        // Parental keyword filter: refuse the search entirely
+        if (BlockedKeywordData.instance(getContext()).matches(searchText)) {
+            getView().clearSearch();
+            getView().showProgressBar(false);
+            MessageHelpers.showMessage(getContext(), R.string.search_blocked_by_keyword);
+            return;
+        }
+
         getView().showProgressBar(true);
 
         ContentService contentService = getContentService();

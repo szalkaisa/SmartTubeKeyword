@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedKeywordData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -276,6 +277,17 @@ public class VideoLoaderController extends BasePlayerController {
         String bgImageUrl = null;
 
         getVideo().sync(formatInfo);
+
+        // Parental keyword filter. Catches autoplay/next, links and videos cast from a phone.
+        if (BlockedKeywordData.instance(getContext()).matches(
+                formatInfo.getTitle(), formatInfo.getAuthor(), getVideo().title, getVideo().getTitleFull(), getVideo().author)) {
+            disposeActions();
+            player.showProgressBar(false);
+            MessageHelpers.showMessage(getContext(), R.string.video_blocked_by_keyword);
+            getAppDialogPresenter().closeDialog();
+            player.finishReally();
+            return;
+        }
 
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         applyAspectRatio(formatInfo);
